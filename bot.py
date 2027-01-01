@@ -171,6 +171,21 @@ async def loa(interaction: discord.Interaction):
 async def evidence(interaction: discord.Interaction):
     await interaction.response.send_modal(EvidenceForm())
 
+@bot.tree.command(name='message', description='Send a message as the bot in this channel', guild=guild_object)
+@app_commands.describe(text='The message for the bot to send')
+@app_commands.check(lambda interaction: interaction.user.id == 1426312850116182206)
+async def message(interaction: discord.Interaction, text: app_commands.Range[str, 1, 2000]):
+    if not text.strip():
+        await interaction.response.send_message('Please enter a message.', ephemeral=True)
+        return
+    await interaction.response.defer(ephemeral=True, thinking=True)
+    try:
+        await interaction.channel.send(text, allowed_mentions=discord.AllowedMentions.none())
+        await interaction.followup.send('Message sent.', ephemeral=True)
+    except discord.HTTPException:
+        logging.exception('Could not send message')
+        await interaction.followup.send('Could not send the message. Check the bot’s channel permissions.', ephemeral=True)
+
 @bot.tree.command(name='ping', description='Check whether the bot is online', guild=guild_object)
 async def ping(interaction: discord.Interaction):
     await interaction.response.send_message(f'Pong! Bot connection latency: {round(bot.latency * 1000)} ms.')
